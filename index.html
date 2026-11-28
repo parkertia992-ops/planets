@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planets AI</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap');
+</style>
+   <style>
+  @import url('https://fonts.googleapis.com/css2?family=BenchNine:wght@300;400;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap');
+</style>
+</head>
+<body>
+
+  <!-- Mensajes -->
+  <main id="chat"></main>
+
+  <!-- Barra abajo: input + botón enviar -->
+  <footer class="input-bar">
+  <button id="menuBtn" title="Planetas">
+  <span></span><span></span><span></span>
+</button>
+<!-- Botón Micrófono -->
+<button id="micBtn" title="Hablar con Planets AI">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+    <line x1="12" y1="19" x2="12" y2="23"></line>
+    <line x1="8" y1="23" x2="16" y2="23"></line>
+  </svg>
+</button>
+  <input type="text" id="userInput" placeholder="Escribe tu pregunta..." autocomplete="off">
+  <button id="sendBtn" title="Enviar">➢</button>
+</footer>
+
+<!-- Panel de planetas -->
+<div id="planetPanel" class="planet-panel hidden">
+  <h3>Planetas</h3>
+  <div class="planet-list">
+    
+    <!-- LA TIERRA (Biología) -->
+    <button class="planet-card active tierra-card" data-planet="tierra">
+      <img src="img/tierra.png" alt="La Tierra" onerror="this.style.display='none'">
+      <span>🌍 La Tierra</span>
+      <small>Biología, ecología y anatomía</small>
+    </button>
+
+    <!-- MERCURIO (Matemáticas) - ¡AHORA CON CLASE PROPIA Y DENTRO DE LA LISTA! -->
+    <button class="planet-card mercurio-card" data-planet="mercurio">
+      <span>🌑 Mercurio</span>
+      <small>Cálculo, Álgebra y Estadística</small>
+    </button>
+
+    <div class="planet-card saturno-card" data-planet="saturno">
+  <span>🪐 Saturno</span>
+  <small>Programación e Informática</small>
+</div>
+
+  </div>
+</div>
+
+</div>
+
+
+  <script src="tierra.js"></script>
+  <script src="mercurio.js"></script>
+  <script src="saturno.js"></script> 
+  <script src="app.js"></script>
+
+  <script>
+(() => {
+  const limpiar = (s) => s
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;/g, "'");
+
+  const prohibido = /<(div|p|pre|table|ul|ol|li|h[1-6]|section)[\s>]/i;
+
+  const aTeX = (s, display) => {
+    try {
+      return katex.renderToString(s.trim(), {
+        displayMode: display, throwOnError: false, strict: "ignore"
+      });
+    } catch (e) { return null; }
+  };
+
+  function pintar(el) {
+    if (typeof katex === "undefined") return;
+    const antes = el.innerHTML;
+    let html = antes;
+    html = html.replace(/\\\[([\s\S]{1,800}?)\\\]/g,
+      (m, t) => prohibido.test(t) ? m : (aTeX(limpiar(t), true) || m));
+    html = html.replace(/\\\(([\s\S]{1,400}?)\\\)/g,
+      (m, t) => prohibido.test(t) ? m : (aTeX(limpiar(t), false) || m));
+    html = html.replace(/\$\$([\s\S]{1,800}?)\$\$/g,
+      (m, t) => prohibido.test(t) ? m : (aTeX(limpiar(t), true) || m));
+    html = html.replace(/\$(?!\s)([^$\n]{1,200}?)(?<!\s)\$/g,
+      (m, t) => (prohibido.test(t) || !/[\\^_{}]/.test(t)) ? m : (aTeX(limpiar(t), false) || m));
+    if (html !== antes) el.innerHTML = html;
+  }
+
+  let t = null;
+  const pintarTodo = () => document.querySelectorAll(".msg-ai").forEach(pintar);
+
+  window.addEventListener("load", () => {
+    pintarTodo();
+    new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(pintarTodo, 120);
+    }).observe(document.getElementById("chat"), {
+      childList: true, subtree: true, characterData: true
+    });
+  });
+})();
+</script>
+</body>
+</html>
